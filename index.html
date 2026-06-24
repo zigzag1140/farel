@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawan Bicara - Aplikasi Belajar AAC Anak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0fdf4;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .bouncy {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-3 md:p-6 bg-gradient-to-tr from-sky-100 via-emerald-50 to-amber-100">
+
+    <div class="relative w-full max-w-2xl min-h-[680px] md:min-h-[750px] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col border-4 border-emerald-300">
+        
+        <div class="bg-emerald-50 px-4 py-3 border-b-2 border-emerald-100 flex flex-wrap gap-3 items-center justify-between shrink-0">
+            <div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-full shadow-sm border border-emerald-100">
+                <button onclick="toggleMusic()" id="music-toggle-btn" class="hover:scale-110 active:scale-95 transition text-lg" title="Putar/Jeda Musik Latar">
+                    🎵 <span id="music-status-text" class="text-xs font-bold text-emerald-700">Mulai Musik</span>
+                </button>
+                <div class="h-4 w-px bg-slate-200"></div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs">🔊</span>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3" oninput="changeVolume(this.value)" class="w-16 md:w-24 h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-emerald-100">
+                <span class="text-xs font-semibold text-slate-500">Suara Kartu:</span>
+                <button onclick="toggleVoiceMute()" id="mute-btn" class="hover:scale-110 active:scale-95 transition text-xs font-bold text-sky-700 flex items-center gap-1" title="Matikan/Aktifkan Suara Kartu">
+                    <svg id="sound-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 fill-sky-600" viewBox="0 0 24 24">
+                        <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.5A2.5 2.5 0 0 0 2 10v4a2.5 2.5 0 0 0 2.5 2.5h1.94l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM18.525 6.41a1 1 0 0 1 1.414 0c3.085 3.085 3.085 8.09 0 11.18a1 1 0 1 1-1.414-1.414 5.918 5.918 0 0 0 0-8.352 1 1 0 0 1 0-1.414z"/>
+                    </svg>
+                    <span id="mute-text">Aktif</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-4 flex items-center justify-between text-white shadow-md relative shrink-0">
+            <button onclick="goBack()" id="global-back-btn" class="hidden hover:scale-110 active:scale-95 transition bg-white/30 p-2 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-current stroke-[3]" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            <div id="app-placeholder-space" class="w-9 h-9"></div>
+
+            <div class="text-center flex-1">
+                <h1 id="app-title" class="text-xl md:text-2xl font-bold tracking-wide">🔊 Papan Bicara</h1>
+            </div>
+
+            <button onclick="goHome()" id="global-home-btn" class="hover:scale-110 active:scale-95 transition bg-white/30 p-2 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M11.47 3.82a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 1-1.06 1.06L12 5.56l-8.16 8.16a.75.75 0 0 1-1.06-1.06l8.69-8.69Z" />
+                    <path d="M12 5.437l6.5 6.5V19.25A1.75 1.75 0 0 1 16.75 21h-2.5A1.75 1.75 0 0 1 12.5 19.25v-4.5a.25.25 0 0 0-.25-.25h-1.5a.25.25 0 0 0-.25.25v4.5A1.75 1.75 0 0 1 8.75 21h-2.5A1.75 1.75 0 0 1 4.5 19.25v-7.313l6.5-6.5Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto bg-gradient-to-b from-sky-50 to-white flex flex-col relative pb-8 min-h-[450px]">
+            
+            <div id="screen-home" class="screen hidden flex-col items-center justify-center flex-1 px-6 py-6">
+                <div class="text-center my-4 bouncy">
+                    <div class="w-32 h-32 bg-amber-200 border-4 border-amber-300 rounded-full flex items-center justify-center mx-auto shadow-inner text-6xl">
+                        🦖
+                    </div>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-slate-800 text-center mb-1">Halo Teman-Teman!</h2>
+                <p class="text-slate-500 text-sm text-center mb-8">Ayo belajar berkomunikasi dengan asyik!</p>
+
+                <div class="w-full max-w-md flex flex-col gap-4">
+                    <button onclick="navigateTo('screen-mulai', 'Mulai Belajar')" class="group relative w-full bg-emerald-400 hover:bg-emerald-500 text-white py-5 px-6 rounded-2xl shadow-[0_6px_0_#059669] hover:shadow-[0_4px_0_#059669] hover:translate-y-[2px] active:translate-y-[6px] active:shadow-none transition-all flex items-center justify-between text-left">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider font-semibold opacity-75">Buka Aplikasi</span>
+                            <span class="text-xl font-extrabold block">🚀 Mulai Belajar</span>
+                        </div>
+                        <span class="text-3xl transform group-hover:scale-125 transition">✨</span>
+                    </button>
+
+                    <button onclick="navigateTo('screen-informasi', 'Informasi')" class="group relative w-full bg-sky-400 hover:bg-sky-500 text-white py-5 px-6 rounded-2xl shadow-[0_6px_0_#0284c7] hover:shadow-[0_4px_0_#0284c7] hover:translate-y-[2px] active:translate-y-[6px] active:shadow-none transition-all flex items-center justify-between text-left">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider font-semibold opacity-75">Siapa Kami?</span>
+                            <span class="text-xl font-extrabold block">💡 Informasi Pembuat</span>
+                        </div>
+                        <span class="text-3xl transform group-hover:scale-125 transition">🌟</span>
+                    </button>
+
+                    <button onclick="navigateTo('screen-tentang', 'Tentang')" class="group relative w-full bg-amber-400 hover:bg-amber-500 text-white py-5 px-6 rounded-2xl shadow-[0_6px_0_#d97706] hover:shadow-[0_4px_0_#d97706] hover:translate-y-[2px] active:translate-y-[6px] active:shadow-none transition-all flex items-center justify-between text-left">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider font-semibold opacity-75">Apa ini?</span>
+                            <span class="text-xl font-extrabold block">🎒 Tentang AAC</span>
+                        </div>
+                        <span class="text-3xl transform group-hover:scale-125 transition">🦖</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="screen-tentang" class="screen hidden px-6 py-6 flex-col">
+                <div class="bg-amber-100 rounded-3xl p-5 border-2 border-amber-200 mb-6 text-center max-w-md mx-auto w-full">
+                    <span class="text-5xl">🎒</span>
+                    <h3 class="text-xl font-bold text-amber-700 mt-2">Tentang Kawan Bicara</h3>
+                </div>
+                
+                <div class="space-y-4 text-slate-700 leading-relaxed text-sm max-w-md mx-auto w-full">
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm">
+                        <p class="font-bold text-emerald-500 text-base mb-1">💬 Apa itu AAC?</p>
+                        <p><strong>AAC</strong> adalah singkatan dari <em>Augmentative and Alternative Communication</em> (Alternatif dan Augmentatif Komunikasi).</p>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm">
+                        <p class="font-bold text-sky-500 text-base mb-1">🧩 Kenapa AAC Penting?</p>
+                        <p>Aplikasi ini dibuat khusus untuk membantu teman-teman kita yang mengalami kesulitan dalam berbicara langsung agar tetap bisa mengungkapkan perasaannya, keinginannya, dan pikirannya dengan mudah.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm">
+                        <p class="font-bold text-amber-500 text-base mb-1">✨ Menyenangkan & Interaktif</p>
+                        <p>Menggunakan bantuan simbol bergambar menarik yang dapat mengeluarkan bunyi ucapan saat ditekan. Anak-anak dapat belajar mengenal simbol sambil berkomunikasi!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-informasi" class="screen hidden px-6 py-6 flex-col">
+                <div class="bg-sky-100 rounded-3xl p-5 border-2 border-sky-200 mb-6 text-center max-w-md mx-auto w-full">
+                    <span class="text-5xl">💡</span>
+                    <h3 class="text-xl font-bold text-sky-700 mt-2">Informasi Tim & Tujuan</h3>
+                </div>
+
+                <div class="space-y-5 text-sm text-slate-700 max-w-md mx-auto w-full">
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm">
+                        <h4 class="font-bold text-emerald-500 mb-2">🎯 Mengapa Kami Membuat Ini?</h4>
+                        <p class="leading-relaxed">Kami percaya bahwa setiap anak memiliki hak untuk didengar. Aplikasi ini dibuat sebagai jembatan komunikasi inklusif bagi anak-anak berkebutuhan khusus (non-verbal, autisme, speech delay) agar dapat berinteraksi dengan keluarga dan lingkungan sekitar secara menyenangkan.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm">
+                        <h4 class="font-bold text-sky-500 mb-3">🤝 Tim Pengembang</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+                                <div class="text-2xl">👩‍🏫</div>
+                                <div>
+                                    <p class="font-bold text-slate-800">Tim Edukasi Inklusif</p>
+                                    <p class="text-xs text-slate-500">Penyusun Materi & Kurikulum Terapi Wicara</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-purple-50 p-2.5 rounded-xl border border-purple-100">
+                                <div class="text-2xl">💻</div>
+                                <div>
+                                    <p class="font-bold text-slate-800">Tim Teknologi Kreatif</p>
+                                    <p class="text-xs text-slate-500">Pengembang Sistem & Desainer Antarmuka Anak</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-mulai" class="screen flex px-5 py-5 flex-col items-center">
+                
+                <div id="mulai-submenus" class="space-y-4 w-full max-w-md hidden">
+                    <div class="bg-gradient-to-r from-emerald-100 to-teal-100 p-4 rounded-3xl border-2 border-emerald-200 text-center mb-2">
+                        <span class="text-4xl">🌟</span>
+                        <h3 class="text-lg font-bold text-emerald-800 mt-1">Pilih Mode Belajarmu!</h3>
+                        <p class="text-xs text-emerald-600 mt-0.5">Mari latih komunikasi kita bersama</p>
+                    </div>
+
+                    <button onclick="navigateToSubMulai('materi')" class="w-full bg-white hover:bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-100 shadow-sm transition flex items-center gap-4 text-left">
+                        <div class="text-4xl bg-emerald-100 p-3 rounded-2xl">📖</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-base">Belajar Materi AAC</h4>
+                            <p class="text-xs text-slate-500">Mengenal bentuk dan jenis-jenis komunikasi alternatif</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateToSubMulai('papan')" class="w-full bg-white hover:bg-sky-50 p-4 rounded-2xl border-2 border-sky-100 shadow-sm transition flex items-center gap-4 text-left">
+                        <div class="text-4xl bg-sky-100 p-3 rounded-2xl">🔊</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-base">Papan Bicara Interaktif</h4>
+                            <p class="text-xs text-slate-500">Tekan gambar untuk mengeluarkan suara ucapan! (Musik otomatis dijeda)</p>
+                        </div>
+                    </button>
+                </div>
+
+                <div id="sub-materi" class="hidden flex-col space-y-4 w-full max-w-md">
+                    <button onclick="backToSubMenus()" class="inline-flex items-center gap-1.5 text-xs text-emerald-500 font-bold self-start bg-emerald-50 py-1.5 px-3 rounded-full hover:bg-emerald-100 transition">
+                        <span>⬅️ Kembali Pilih Mode</span>
+                    </button>
+                    
+                    <div class="bg-emerald-100 rounded-2xl p-4 text-center border-2 border-emerald-200">
+                        <p class="font-bold text-emerald-800 text-sm">💡 Belajar Menggunakan AAC</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-inner">
+                            <span class="text-3xl block mb-1">👉</span>
+                            <h5 class="font-bold text-slate-800 text-sm">1. Gunakan Tunjuk Jari</h5>
+                            <p class="text-xs text-slate-600 leading-relaxed">Carilah gambar yang kamu inginkan, lalu tunjuk gambar itu dengan jarimu jika berkomunikasi secara langsung menggunakan kertas cetak.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-inner">
+                            <span class="text-3xl block mb-1">🗣️</span>
+                            <h5 class="font-bold text-slate-800 text-sm">2. Gabungkan Kata</h5>
+                            <p class="text-xs text-slate-600 leading-relaxed">Gabungkan dua gambar. Contoh: ketuk/tunjuk gambar <strong>"Saya"</strong> lalu ketuk gambar <strong>"Makan"</strong> untuk memberitahu kamu lapar.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-inner">
+                            <span class="text-3xl block mb-1">❤️</span>
+                            <h5 class="font-bold text-slate-800 text-sm">3. Ekspresikan Perasaan</h5>
+                            <p class="text-xs text-slate-600 leading-relaxed">Jangan ragu menunjuk gambar emosi seperti <strong>"Senang"</strong> atau <strong>"Sedih"</strong> agar Ayah & Ibu mengerti perasaanmu saat ini!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sub-papan" class="flex flex-col space-y-3 w-full">
+                    <button onclick="backToSubMenus()" class="inline-flex items-center gap-1.5 text-xs text-sky-500 font-bold self-start bg-sky-50 py-1.5 px-3 rounded-full hover:bg-sky-100 transition mb-1">
+                        <span>⬅️ Kembali Pilih Mode</span>
+                    </button>
+
+                    <div id="speak-bubble" class="bg-amber-100 border-2 border-amber-200 text-amber-800 font-bold py-2.5 px-4 rounded-2xl text-center flex items-center justify-center gap-2 text-sm shadow-sm transition">
+                        <span>📢 Ketuk kartu di bawah untuk berbicara!</span>
+                    </div>
+
+                    <div class="flex gap-2 justify-center py-1 flex-wrap">
+                        <button onclick="filterBoard('semua')" id="btn-cat-semua" class="tab-btn bg-slate-800 text-white text-xs px-3 py-1.5 rounded-full transition font-semibold">Semua</button>
+                        <button onclick="filterBoard('aksi')" id="btn-cat-aksi" class="tab-btn bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-full transition font-semibold">Aktivitas</button>
+                        <button onclick="filterBoard('perasaan')" id="btn-cat-perasaan" class="tab-btn bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-full transition font-semibold">Emosi</button>
+                        <button onclick="filterBoard('kebutuhan')" id="btn-cat-kebutuhan" class="tab-btn bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-full transition font-semibold">Kebutuhan</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1" id="aac-grid">
+                        
+                        <div onclick="speakAAC('Saya', 'Saya')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🙋‍♂️</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Saya</span>
+                        </div>
+                        <div onclick="speakAAC('Mau', 'Mau')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">✨</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Mau</span>
+                        </div>
+                        <div onclick="speakAAC('Ke Toilet', 'Minta izin ke toilet')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🚽</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Toilet</span>
+                        </div>
+                        <div onclick="speakAAC('Bantu', 'Tolong bantu saya')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🤝</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Bantu</span>
+                        </div>
+                        <div onclick="speakAAC('Terima Kasih', 'Terima kasih banyak')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🙏</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Trims</span>
+                        </div>
+                        
+                        <div onclick="speakAAC('Susu', 'Mau minum susu')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🍼</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Susu</span>
+                        </div>
+                        <div onclick="speakAAC('Baju', 'Mau ganti baju')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">👕</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Baju</span>
+                        </div>
+                        <div onclick="speakAAC('Mainan', 'Minta mainan')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🪀</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Mainan</span>
+                        </div>
+                        <div onclick="speakAAC('Obat', 'Mau minum obat')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">💊</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Obat</span>
+                        </div>
+                        <div onclick="speakAAC('Peluk', 'Mau dipeluk')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🤗</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Peluk</span>
+                        </div>
+                        <div onclick="speakAAC('Air', 'Minta air putih')" data-category="kebutuhan" class="aac-card bg-amber-50 border-2 border-amber-200 hover:border-amber-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">💧</span>
+                            <span class="text-xs font-bold text-amber-800 leading-tight">Air</span>
+                        </div>
+
+
+                        <div onclick="speakAAC('Makan', 'Makan nasi')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🍛</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Makan</span>
+                        </div>
+                        <div onclick="speakAAC('Minum', 'Minum air')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🥛</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Minum</span>
+                        </div>
+                        <div onclick="speakAAC('Tidur', 'Mau tidur')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">😴</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Tidur</span>
+                        </div>
+                        <div onclick="speakAAC('Main', 'Mau bermain')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🧸</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Main</span>
+                        </div>
+
+                        <div onclick="speakAAC('Mandi', 'Mau mandi biar segar')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🛁</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Mandi</span>
+                        </div>
+                        <div onclick="speakAAC('Belajar', 'Ayo belajar bersama')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">✏️</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Belajar</span>
+                        </div>
+                        <div onclick="speakAAC('Sikat Gigi', 'Ayo sikat gigi')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🪥</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Sikat Gigi</span>
+                        </div>
+                        <div onclick="speakAAC('Nonton', 'Mau nonton video')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">📺</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Nonton</span>
+                        </div>
+                        <div onclick="speakAAC('Membaca', 'Mau membaca buku')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">📚</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Membaca</span>
+                        </div>
+                        <div onclick="speakAAC('Berdoa', 'Ayo kita berdoa')" data-category="aksi" class="aac-card bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 p-2 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🙏</span>
+                            <span class="text-xs font-bold text-emerald-800 leading-tight">Berdoa</span>
+                        </div>
+
+
+                        <div onclick="speakAAC('Sakit', 'Saya merasa sakit')" data-category="perasaan" class="aac-card bg-rose-50 border-2 border-rose-200 hover:border-rose-400 p-2.5 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">🤕</span>
+                            <span class="text-xs font-bold text-rose-800 leading-tight">Sakit</span>
+                        </div>
+                        <div onclick="speakAAC('Senang', 'Saya sangat senang')" data-category="perasaan" class="aac-card bg-rose-50 border-2 border-rose-200 hover:border-rose-400 p-2.5 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">😄</span>
+                            <span class="text-xs font-bold text-rose-800 leading-tight">Senang</span>
+                        </div>
+                        <div onclick="speakAAC('Sedih', 'Saya sedang sedih')" data-category="perasaan" class="aac-card bg-rose-50 border-2 border-rose-200 hover:border-rose-400 p-2.5 rounded-2xl cursor-pointer hover:scale-105 active:scale-95 transition flex flex-col items-center justify-between h-24 text-center shadow-sm">
+                            <span class="text-3xl">😢</span>
+                            <span class="text-xs font-bold text-rose-800 leading-tight">Sedih</span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="bg-emerald-50 border-t border-emerald-100 py-3 text-center text-xs text-emerald-600 font-semibold shrink-0">
+            Kawan Bicara - Belajar Komunikasi Inklusif 🌟
+        </div>
+
+    </div>
+
+    <div id="audio-toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 opacity-0 transition-opacity duration-300 pointer-events-none z-50">
+        <span id="toast-message">🔊 Suara aktif!</span>
+    </div>
+
+    <script>
+        let screenHistory = ['screen-mulai'];
+        let isMuted = false;
+
+        let audioCtx = null;
+        let musicGainNode = null;
+        let synthInterval = null;
+        let isMusicPlaying = false;
+        let userWantsMusic = false; 
+        let insidePapanBicara = true; 
+
+        const melodyPattern = [
+            { note: 'G4', dur: 1.0 }, { note: 'A4', dur: 1.0 }, { note: 'B4', dur: 1.0 }, { note: 'D5', dur: 1.0 },
+            { note: 'E5', dur: 1.0 }, { note: 'D5', dur: 1.0 }, { note: 'B4', dur: 1.0 }, { note: 'A4', dur: 1.0 },
+            { note: 'G4', dur: 1.0 }, { note: 'G4', dur: 1.0 }, { note: 'A4', dur: 1.0 }, { note: 'B4', dur: 1.0 },
+            { note: 'A4', dur: 1.5 }, { note: 'G4', dur: 1.5 }
+        ];
+
+        const frequencies = {
+            'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25, 'D5': 587.33, 'E5': 659.25
+        };
+
+        const titleMap = {
+            'screen-home': 'Kawan Bicara 🎈',
+            'screen-tentang': '🎒 Tentang AAC',
+            'screen-informasi': '💡 Informasi Pembuat',
+            'screen-mulai': '🚀 Mulai Belajar'
+        };
+
+        let masterMusicVolume = 0.3;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                musicGainNode = audioCtx.createGain();
+                musicGainNode.gain.setValueAtTime(masterMusicVolume, audioCtx.currentTime);
+                musicGainNode.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSynthesizedBGM() {
+            if (!audioCtx) initAudioContext();
+            
+            let noteIndex = 0;
+            const tempo = 350; 
+
+            function playNextNote() {
+                if (!isMusicPlaying || insidePapanBicara) return;
+
+                const step = melodyPattern[noteIndex];
+                const freq = frequencies[step.note];
+                
+                if (freq) {
+                    const osc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    
+                    osc.type = 'sine'; 
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    
+                    noteGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                    noteGain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.05);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+                    
+                    osc.connect(noteGain);
+                    noteGain.connect(musicGainNode);
+                    
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.9);
+                }
+
+                noteIndex = (noteIndex + 1) % melodyPattern.length;
+                synthInterval = setTimeout(playNextNote, step.dur * tempo);
+            }
+
+            playNextNote();
+        }
+
+        function changeVolume(val) {
+            masterMusicVolume = parseFloat(val);
+            if (musicGainNode) {
+                musicGainNode.gain.setValueAtTime(masterMusicVolume, audioCtx.currentTime);
+            }
+            if (masterMusicVolume > 0 && !isMusicPlaying && !insidePapanBicara) {
+                userWantsMusic = true;
+                startBGM();
+            } else if (masterMusicVolume === 0 && isMusicPlaying) {
+                stopBGM();
+            }
+        }
+
+        function startBGM() {
+            initAudioContext();
+            if (!isMusicPlaying && !insidePapanBicara) {
+                isMusicPlaying = true;
+                playSynthesizedBGM();
+                updateMusicButtonUI(true);
+            }
+        }
+
+        function stopBGM() {
+            isMusicPlaying = false;
+            if (synthInterval) {
+                clearTimeout(synthInterval);
+                synthInterval = null;
+            }
+            updateMusicButtonUI(false);
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                userWantsMusic = false;
+                stopBGM();
+                showToast("🎵 Musik dijeda");
+            } else {
+                userWantsMusic = true;
+                const volSlider = document.getElementById('volume-slider');
+                if (parseFloat(volSlider.value) === 0) {
+                    volSlider.value = 0.3;
+                    masterMusicVolume = 0.3;
+                    if (musicGainNode) {
+                        musicGainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    }
+                }
+                startBGM();
+                showToast("🎵 Musik dimulai!");
+            }
+        }
+
+        function updateMusicButtonUI(playing) {
+            const btnText = document.getElementById('music-status-text');
+            if (playing) {
+                btnText.textContent = "Hentikan Musik";
+                btnText.className = "text-xs font-bold text-rose-600";
+            } else {
+                btnText.textContent = "Mulai Musik";
+                btnText.className = "text-xs font-bold text-emerald-700";
+            }
+        }
+
+        window.addEventListener('click', function autoMusicInit() {
+            if (!userWantsMusic && !isMusicPlaying) {
+                userWantsMusic = true;
+                startBGM();
+            }
+            window.removeEventListener('click', autoMusicInit);
+        });
+
+        function navigateTo(screenId, customTitle) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+                screen.classList.remove('flex');
+            });
+
+            const targetScreen = document.getElementById(screenId);
+            targetScreen.classList.remove('hidden');
+            targetScreen.classList.add('flex');
+
+            const headerTitle = document.getElementById('app-title');
+            headerTitle.textContent = titleMap[screenId] || customTitle || 'Kawan Bicara';
+
+            if (screenHistory[screenHistory.length - 1] !== screenId) {
+                screenHistory.push(screenId);
+            }
+
+            updateNavigationButtons();
+            
+            if (screenId === 'screen-mulai') {
+                backToSubMenus();
+            } else {
+                checkMusicAutoRestore();
+            }
+        }
+
+        function goBack() {
+            if (screenHistory.length > 1) {
+                screenHistory.pop(); 
+                const previousScreen = screenHistory[screenHistory.length - 1];
+                navigateTo(previousScreen, titleMap[previousScreen]);
+            }
+        }
+
+        function goHome() {
+            screenHistory = ['screen-home'];
+            navigateTo('screen-home');
+            checkMusicAutoRestore();
+        }
+
+        function updateNavigationButtons() {
+            const backBtn = document.getElementById('global-back-btn');
+            const spacer = document.getElementById('app-placeholder-space');
+            
+            if (screenHistory.length > 1) {
+                backBtn.classList.remove('hidden');
+                spacer.classList.add('hidden');
+            } else {
+                backBtn.classList.add('hidden');
+                spacer.classList.remove('hidden');
+            }
+        }
+
+        function navigateToSubMulai(subMode) {
+            document.getElementById('mulai-submenus').classList.add('hidden');
+            
+            if (subMode === 'materi') {
+                insidePapanBicara = false;
+                document.getElementById('sub-materi').classList.remove('hidden');
+                document.getElementById('sub-materi').classList.add('flex');
+                document.getElementById('sub-papan').classList.add('hidden');
+                document.getElementById('app-title').textContent = '📖 Materi AAC';
+                checkMusicAutoRestore();
+            } else if (subMode === 'papan') {
+                insidePapanBicara = true;
+                stopBGM();
+                
+                document.getElementById('sub-papan').classList.remove('hidden');
+                document.getElementById('sub-papan').classList.add('flex');
+                document.getElementById('sub-materi').classList.add('hidden');
+                document.getElementById('app-title').textContent = '🔊 Papan Bicara';
+                
+                filterBoard('semua');
+            }
+        }
+
+        function backToSubMenus() {
+            insidePapanBicara = false;
+            document.getElementById('mulai-submenus').classList.remove('hidden');
+            document.getElementById('sub-materi').classList.add('hidden');
+            document.getElementById('sub-papan').classList.add('hidden');
+            document.getElementById('app-title').textContent = '🚀 Mulai Belajar';
+            checkMusicAutoRestore();
+        }
+
+        function checkMusicAutoRestore() {
+            if (userWantsMusic && !isMusicPlaying && !insidePapanBicara) {
+                startBGM();
+            }
+        }
+
+        function speakAAC(displayText, speakPhrase) {
+            const bubble = document.getElementById('speak-bubble');
+            bubble.innerHTML = `💬 <span class="text-amber-900 text-lg font-bold">"${displayText}!"</span>`;
+            
+            if (isMuted) return;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(speakPhrase);
+                utterance.lang = 'id-ID'; 
+                utterance.rate = 1.0; 
+                utterance.pitch = 1.3; 
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showToast("Suara tidak didukung oleh browser Anda.");
+            }
+        }
+
+        function toggleVoiceMute() {
+            isMuted = !isMuted;
+            const soundIcon = document.getElementById('sound-icon');
+            const muteText = document.getElementById('mute-text');
+            
+            if (isMuted) {
+                soundIcon.innerHTML = `<path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.5A2.5 2.5 0 0 0 2 10v4a2.5 2.5 0 0 0 2.5 2.5h1.94l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM17.12 8.293a1 1 0 0 1 1.415 0l2.12 2.122 2.122-2.12a1 1 0 0 1 1.414 1.414L22.07 11.83l2.12 2.122a1 1 0 0 1-1.414 1.414L20.654 13.25l-2.12 2.122a1 1 0 0 1-1.415-1.414l2.12-2.122-2.12-2.121a1 1 0 0 1 0-1.414z"/>`;
+                muteText.textContent = "Mute";
+                muteText.className = "text-rose-600 font-bold";
+                showToast("🔇 Suara kartu dimatikan");
+            } else {
+                soundIcon.innerHTML = `<path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.5A2.5 2.5 0 0 0 2 10v4a2.5 2.5 0 0 0 2.5 2.5h1.94l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM18.525 6.41a1 1 0 0 1 1.414 0c3.085 3.085 3.085 8.09 0 11.18a1 1 0 1 1-1.414-1.414 5.918 5.918 0 0 0 0-8.352 1 1 0 0 1 0-1.414z"/>`;
+                muteText.textContent = "Aktif";
+                muteText.className = "text-sky-700 font-bold";
+                showToast("🔊 Suara kartu diaktifkan!");
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('audio-toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 1800);
+        }
+
+        function filterBoard(category) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-full transition font-semibold';
+            });
+            
+            const activeBtn = document.getElementById(`btn-cat-${category}`);
+            if (activeBtn) {
+                activeBtn.className = 'tab-btn bg-slate-800 text-white text-xs px-3 py-1.5 rounded-full transition font-semibold';
+            }
+
+            document.querySelectorAll('.aac-card').forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                if (category === 'semua' || cardCat === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
